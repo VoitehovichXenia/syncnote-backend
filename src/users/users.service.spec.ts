@@ -69,7 +69,7 @@ describe('UsersService', () => {
   it('should get spesific user', async () => {
     mockUserModel.findOne.mockResolvedValue(user)
 
-    const result = await service.getUser(user.id)
+    const result = await service.getUserById(user.id)
 
     expect(mockUserModel.findOne).toHaveBeenCalledWith({
       where: { id: user.id },

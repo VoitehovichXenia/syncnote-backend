@@ -3,7 +3,6 @@ import {
   Body,
   Controller,
   Get,
-  NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -26,7 +25,7 @@ import { User } from './user.model'
 import { UpdateUserDto } from './dto/update-user.dto'
 
 @ApiTags('Users')
-@Controller('/users')
+@Controller('/api/users')
 export class UsersController {
   constructor(private userService: UsersService) {}
 
@@ -47,10 +46,7 @@ export class UsersController {
   @ApiNotFoundResponse({ description: 'User was not found' })
   @Get(':id')
   async get(@Param('id', new ParseUUIDPipe()) id: string) {
-    const user = await this.userService.getUser(id)
-    if (!user) throw new NotFoundException(`User with id: ${id} wasn't found`)
-
-    return user
+    return this.userService.getUserById(id)
   }
 
   @ApiOperation({ summary: 'Create user record' })
@@ -79,16 +75,7 @@ export class UsersController {
       throw new BadRequestException('Empty update payload')
     }
 
-    const user = await this.userService.getUser(id)
-    if (!user) throw new NotFoundException(`User with id: ${id} wasn't found`)
-
-    const isUserUpdated = await this.userService.updateUser(id, userDto)
-    if (!isUserUpdated || !isUserUpdated?.[0])
-      throw new InternalServerErrorException(
-        `User with id: ${id} wasn't updated`,
-      )
-
-    return await this.userService.getUser(id)
+    return await this.userService.updateUser(id, userDto)
   }
 
   @ApiOperation({ summary: 'Update specific user record by id' })
@@ -98,9 +85,6 @@ export class UsersController {
   @Delete(':id')
   @HttpCode(204)
   async delete(@Param('id', new ParseUUIDPipe()) id: string) {
-    const user = await this.userService.getUser(id)
-    if (!user) throw new NotFoundException(`User with id: ${id} wasn't found`)
-
     const isDeleted = await this.userService.deleteUser(id)
     if (!isDeleted)
       throw new InternalServerErrorException(
